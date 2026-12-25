@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+### Added
+- `maxMessageLength` option (default 65536). Messages longer than this are returned as literal text instead of being parsed and cached. Raise it if you ship longer messages.
+
 ## 1.0.1
 ### Security
 - Key lookup follows own properties only: `t('constructor.name')` no longer returns `"Object"`.

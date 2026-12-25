@@ -73,6 +73,7 @@ console.log(isRTL('ar'))
 | `defaultCurrency` | `string` | `'USD'` | Moneda usada por el estilo `currency` |
 | `timeZone` | `string` | — | Zona horaria por defecto para argumentos `date`/`time` e `i18n.date()` |
 | `localeMap` | `boolean` | autodetectado | Fuerza a leer `messages` como mapa de locales (`true`) o catálogo plano (`false`) |
+| `maxMessageLength` | `number` | `65536` | Longitud máxima de mensaje que se interpreta; los más largos se devuelven como texto literal |
 
 ## Mensajes y pluralización
 

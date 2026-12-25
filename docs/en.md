@@ -73,6 +73,7 @@ console.log(isRTL('ar'))
 | `defaultCurrency` | `string` | `'USD'` | Currency used by the `currency` number style |
 | `timeZone` | `string` | — | Default time zone for `date`/`time` arguments and `i18n.date()` |
 | `localeMap` | `boolean` | auto-detected | Force `messages` to be read as a locale map (`true`) or a flat catalog (`false`) |
+| `maxMessageLength` | `number` | `65536` | Longest message parsed; longer ones are returned as literal text |
 
 ## Messages and pluralization
 

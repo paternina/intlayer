@@ -92,6 +92,7 @@ console.log(i18n.getDirection()) // 'ltr' or 'rtl'
 | `timeZone` | `string` | — | Default time zone for `date`/`time` arguments and `i18n.date()` |
 | `onMissingKey` | `(key, locale) => string` | — | Return a custom value for missing keys |
 | `localeMap` | `boolean` | auto-detected | Force `messages` to be read as a locale map (`true`) or a flat catalog (`false`) |
+| `maxMessageLength` | `number` | `65536` | Longest message parsed; longer ones are returned as literal text |
 
 ### Inline number, date and time formatting
 

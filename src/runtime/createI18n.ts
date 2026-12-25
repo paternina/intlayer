@@ -7,6 +7,7 @@ import type { DurationInput, DurationOptions, I18nInstance, I18nOptions, LoaderM
 import { LRUCache } from '../utils/lru'
 import { buildIntlCacheKey } from '../utils/intl'
 
+const DEFAULT_MESSAGE_LENGTH = 65536
 const localeKey = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})*$/i
 const normalizeLocaleName = (locale: string) => locale.trim().replace(/_/g, '-').toLowerCase()
 
@@ -90,6 +91,7 @@ export function createI18n<T extends string = string>(options: I18nOptions<T>): 
   const warnOnMissingKey = options.warnOnMissingKey ?? false
   const onMissingKey = options.onMissingKey
   const loaderTimeout = options.loaderTimeout ?? 0
+  const maxMessageLength = options.maxMessageLength ?? DEFAULT_MESSAGE_LENGTH
   const defaultTimeZone = options.timeZone
   const loaders: LoaderMap = options.loaders ?? {}
   const loaded = new Map<string, Messages>()
@@ -352,7 +354,8 @@ export function createI18n<T extends string = string>(options: I18nOptions<T>): 
       source = defaultValue
     }
 
-    return compileMessage(source)(values, sourceLocale, formatContext)
+    // Oversized messages stay literal: parsing them would cost time and fill the AST cache.
+    return source.length > maxMessageLength ? source : compileMessage(source)(values, sourceLocale, formatContext)
   }
 
   function hasTranslation(key: T): boolean {

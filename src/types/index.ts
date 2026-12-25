@@ -183,6 +183,8 @@ export interface I18nOptions<T extends string = string> {
   timeZone?: string
   /** Force `messages` to be read as a locale map (`true`) or a flat catalog (`false`). Auto-detected when omitted. */
   localeMap?: boolean
+  /** Longest message (in UTF-16 units) that is parsed. Longer ones are returned as literal text. Defaults to `65536`. */
+  maxMessageLength?: number
 }
 
 /**
