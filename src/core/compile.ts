@@ -1,5 +1,6 @@
 import { LRUCache } from '../utils/lru'
 import { getCachedFormatter } from '../utils/intl'
+import { safeGet } from './resolve'
 import { findClosingBrace, readApostrophe } from './scan'
 import { resolveDateOptions, resolveNumberOptions } from './formats'
 import { formatDuration, resolveDurationOptions } from './duration'
@@ -48,6 +49,9 @@ export interface FormatContext {
 export type CompiledMessage = (data?: Record<string, unknown>, locale?: string, context?: FormatContext) => string
 
 // Parsed messages are pure and shared by every instance; the bound only matters for very large catalogs.
+// Nesting beyond this is kept as literal text, so hostile messages cannot overflow the stack.
+const maxDepth = 32
+let depth = 0
 const astCache = new LRUCache<string, Segment[]>(10000)
 const defaultContext: FormatContext = {
   pluralRules: new LRUCache<string, Intl.PluralRules>(1000),
@@ -103,7 +107,7 @@ function renderSegments(
         continue
       }
 
-      const value = data[segment.name]
+      const value = safeGet(data, segment.name)
       output += value == null ? '' : String(value)
       continue
     }
@@ -114,7 +118,7 @@ function renderSegments(
     }
 
     if (segment.type === 'select') {
-      const rawValue = data[segment.value]
+      const rawValue = safeGet(data, segment.value)
       const option = segment.options[String(rawValue)] ?? segment.options.other
 
       if (option) {
@@ -124,7 +128,7 @@ function renderSegments(
       continue
     }
 
-    const rawValue = data[segment.value]
+    const rawValue = safeGet(data, segment.value)
     const count = Number(rawValue ?? 0)
     // With `offset:N`, exact matches use the raw value; categories and `#` use the value minus the offset.
     const shifted = count - (segment.type === 'plural' ? segment.offset ?? 0 : 0)
@@ -149,7 +153,7 @@ function renderArgument(
   context: FormatContext,
   pluralCount?: number
 ): string {
-  const raw = segment.value === '#' ? pluralCount : data[segment.value]
+  const raw = segment.value === '#' ? pluralCount : safeGet(data, segment.value)
 
   if (raw == null || raw === '') {
     return ''
@@ -258,6 +262,9 @@ function getPluralOption(
  * @param inPlural - True inside a plural/selectordinal branch, where `#` is the count and `'#'` quotes it.
  */
 function parseTemplate(template: string, inPlural = false): Segment[] {
+  // shortcut: depth is module state; safe because parsing is synchronous and never throws midway.
+  if (depth >= maxDepth) return [{ type: 'text', value: template }]
+  depth += 1
   const segments: Segment[] = []
   let cursor = 0
   let textBuffer = ''
@@ -320,6 +327,7 @@ function parseTemplate(template: string, inPlural = false): Segment[] {
     segments.push({ type: 'text', value: textBuffer })
   }
 
+  depth -= 1
   return segments
 }
 

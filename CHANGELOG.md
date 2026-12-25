@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+### Security
+- Key lookup follows own properties only: `t('constructor.name')` no longer returns `"Object"`.
+- Interpolation, `select` and `plural` ignore inherited `Object.prototype` members of the values object (`{constructor}` used to render `function Object() {...}`).
+- Locale names such as `valueOf` no longer match inherited members of `loaders` or a locale-map `messages`.
+- Messages nested deeper than 32 levels are kept as literal text instead of overflowing the stack.
+
 ## 1.0.0
 
 First stable release. The 0.7 public API is unchanged and now covered by semantic versioning.

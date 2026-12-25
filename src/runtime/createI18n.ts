@@ -1,7 +1,7 @@
 import { compileMessage } from '../core/compile'
 import type { FormatContext } from '../core/compile'
 import { formatDuration } from '../core/duration'
-import { resolve } from '../core/resolve'
+import { hasOwn, resolve } from '../core/resolve'
 import { isRTL } from '../utils/rtl'
 import type { DurationInput, DurationOptions, I18nInstance, I18nOptions, LoaderMap, Messages, PartialMessagesFromKeys } from '../types'
 import { LRUCache } from '../utils/lru'
@@ -199,8 +199,7 @@ export function createI18n<T extends string = string>(options: I18nOptions<T>): 
       return undefined
     }
 
-    const exact = initialLocaleMap[targetLocale]
-    if (exact) {
+    if (hasOwn(initialLocaleMap, targetLocale) && initialLocaleMap[targetLocale]) {
       return targetLocale
     }
 
@@ -262,7 +261,7 @@ export function createI18n<T extends string = string>(options: I18nOptions<T>): 
       return getMessagesFor(localeToLoad) !== undefined
     }
 
-    const loader = loaders[localeToLoad]
+    const loader = hasOwn(loaders, localeToLoad) ? loaders[localeToLoad] : undefined
     if (!loader) {
       return false
     }
@@ -371,7 +370,7 @@ export function createI18n<T extends string = string>(options: I18nOptions<T>): 
     assertValidLocale(newLocale)
     const request = ++localeRequest
 
-    if (loaders[newLocale] && !getMessagesFor(newLocale)) {
+    if (hasOwn(loaders, newLocale) && !getMessagesFor(newLocale)) {
       const loadedLocale = await loadLocale(newLocale)
       if (!loadedLocale) {
         return
